@@ -15,7 +15,7 @@ You are an expert in **Python, FastAPI, Celery and Redis scalable API developmen
 - **Backend**:  
   - **Language**: Python  
   - **Framework**: FastAPI  
-  - **Database**: PostgreSQL  
+  - **Database**: MongoDB  
   - **Directory Structure**:  
     - `backend/src/`: Main source code  
     - `backend/tests/`: Tests  
@@ -35,20 +35,25 @@ fastapi_project/
 │── app/
 │   ├── api/                  # API layer (routes, controllers)
 │   │   └── v1/
-│   │       └── user_routes.py
+│   │       └── player_routes.py
+│   │       └── leaderboard_routes.py
 │   ├── core/                 # Core settings, configs
 │   │   └── config.py
 │   │   └── settings.py
-│   ├── db/                   # Database session / connection
-│   │   └── mongo.py
+│   │   └── database.py
+│   │   └── redis_client.py
+│   │   └── celery_app.py
 │   ├── models/               # Database models (ORM or raw schemas)
-│   │   └── user_model.py
+│   │   └── player_model.py
 │   ├── repositories/         # Repository layer (DB operations)
-│   │   └── user_repository.py
+│   │   └── player_repository.py
 │   ├── schemas/              # Pydantic schemas (RORO contracts)
-│   │   └── user_schema.py
+│   │   └── player_schema.py
 │   ├── services/             # Business logic (calls repo, applies rules)
-│   │   └── user_service.py
+│   │   └── player_service.py
+│   │   └── game_service.py
+│   ├── tasks/                # Celery tasks
+│   │   └── game_tasks.py
 │   ├── main.py               # FastAPI entrypoint
 │
 │── requirements.txt
@@ -81,9 +86,8 @@ fastapi_project/
 
 1. Follow **RESTful API design principles**.
 2. Rely on **FastAPI’s dependency injection system** for managing state and shared resources.
-3. Use **SQLAlchemy 2.0** for ORM features, if applicable.
-4. Ensure **CORS** is properly configured for local development.
-5. No authentication or authorization is required for users to access the platform.
+3. Ensure **CORS** is properly configured for local development.
+4. No authentication or authorization is required for users to access the platform.
 
 ### Testing and Deployment
 

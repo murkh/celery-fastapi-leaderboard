@@ -13,7 +13,7 @@ async def get_leaderboard(
     page_size: int = Query(10, ge=1, le=100, description="Number of entries per page")
 ) -> LeaderboardResponse:
     """Get leaderboard with pagination."""
-    return player_service.get_leaderboard(page=page, page_size=page_size)
+    return await player_service.get_leaderboard(page=page, page_size=page_size)
 
 
 @router.get("/top", response_model=List[LeaderboardEntry])
@@ -21,13 +21,13 @@ async def get_top_players(
     limit: int = Query(10, ge=1, le=100, description="Number of top players to return")
 ) -> List[LeaderboardEntry]:
     """Get top players from the leaderboard."""
-    return player_service.get_top_players(limit=limit)
+    return await player_service.get_top_players(limit=limit)
 
 
 @router.get("/stats")
 async def get_game_statistics() -> dict:
     """Get overall game statistics."""
-    return game_service.get_game_statistics()
+    return await game_service.get_game_statistics()
 
 
 @router.get("/player/{player_id}/position")
@@ -39,7 +39,7 @@ async def get_player_position(player_id: str) -> dict:
         raise HTTPException(status_code=404, detail="Player not found in leaderboard")
     
     # Get player info
-    player = player_service.get_player(player_id)
+    player = await player_service.get_player(player_id)
     if not player:
         raise HTTPException(status_code=404, detail="Player not found")
     
@@ -47,7 +47,7 @@ async def get_player_position(player_id: str) -> dict:
     start = max(0, rank - 6)  # -6 because rank is 1-based
     end = rank + 4  # +4 to get 5 below (including current player)
     
-    surrounding_players = player_service.get_leaderboard(page=1, page_size=end-start+1)
+    surrounding_players = await player_service.get_leaderboard(page=1, page_size=end-start+1)
     
     # Filter to get only the surrounding range
     surrounding_entries = []
@@ -82,7 +82,7 @@ async def search_players_by_rank_range(
     page = (min_rank - 1) // 10 + 1
     page_size = min(range_size, 100)
     
-    leaderboard = player_service.get_leaderboard(page=page, page_size=page_size)
+    leaderboard = await player_service.get_leaderboard(page=page, page_size=page_size)
     
     # Filter entries within the specified range
     filtered_entries = [

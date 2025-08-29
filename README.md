@@ -1,12 +1,13 @@
 # Game Leaderboard API
 
-A scalable game leaderboard application built with FastAPI, Celery, and Redis using ZSET for efficient leaderboard management.
+A scalable game leaderboard application built with FastAPI, Celery, Redis using ZSET, and MongoDB for persistent storage.
 
 ## Features
 
-- **Player Management**: Create, read, update, and delete players
+- **Player Management**: Create, read, update, and delete players with persistent storage
 - **Game Statistics**: Track games played, wins, losses, and win ratios
 - **Redis ZSET Leaderboard**: Efficient leaderboard operations with automatic ranking
+- **MongoDB Storage**: Async MongoDB operations for player data persistence
 - **Celery Background Tasks**: Asynchronous game result processing
 - **RESTful API**: Clean, documented API endpoints
 - **Real-time Updates**: Immediate leaderboard updates after games
@@ -14,23 +15,24 @@ A scalable game leaderboard application built with FastAPI, Celery, and Redis us
 ## Architecture
 
 ```
-┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│   FastAPI   │    │   Celery    │    │    Redis    │
-│   (Web)     │◄──►│  (Worker)   │◄──►│  (ZSET)    │
-└─────────────┘    └─────────────┘    └─────────────┘
-       │                   │                   │
-       ▼                   ▼                   ▼
-┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│   Player    │    │   Game      │    │ Leaderboard│
-│   Service   │    │   Service   │    │   Service   │
-└─────────────┘    └─────────────┘    └─────────────┘
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   FastAPI   │    │   Celery    │    │    Redis    │    │   MongoDB   │
+│   (Web)     │◄──►│  (Worker)   │◄──►│  (ZSET)    │◄──►│ (Storage)   │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+       │                   │                   │                   │
+       ▼                   ▼                   ▼                   ▼
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   Player    │    │   Game      │    │ Leaderboard│    │   Database  │
+│   Service   │    │   Service   │    │   Service   │    │   Service   │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
 ```
 
 ## Tech Stack
 
-- **Backend**: FastAPI (Python 3.12+)
+- **Backend**: FastAPI (Python 3.12+) with async support
+- **Database**: MongoDB with Motor (async driver)
 - **Task Queue**: Celery with Redis broker
-- **Database**: Redis ZSET for leaderboard, in-memory storage for players
+- **Leaderboard**: Redis ZSET for efficient ranking
 - **API Documentation**: Auto-generated with FastAPI
 - **Async Processing**: Celery workers for background tasks
 
@@ -38,7 +40,8 @@ A scalable game leaderboard application built with FastAPI, Celery, and Redis us
 
 - Python 3.12+
 - Redis server
-- Docker (optional, for Redis)
+- MongoDB server
+- Docker (optional, for Redis and MongoDB)
 
 ## Installation
 
@@ -56,18 +59,12 @@ A scalable game leaderboard application built with FastAPI, Celery, and Redis us
 
 3. **Install dependencies**
    ```bash
-   uv add fastapi uvicorn pydantic pydantic-settings celery redis pymongo
+   uv add fastapi uvicorn pydantic pydantic-settings celery redis pymongo motor
    ```
 
-4. **Start Redis**
+4. **Start services with Docker**
    ```bash
-   # Using Docker
-   docker compose up -d redis
-   
-   # Or install Redis locally
-   # Windows: Use WSL or Docker
-   # macOS: brew install redis
-   # Linux: sudo apt-get install redis-server
+   docker compose up -d
    ```
 
 5. **Set environment variables**
@@ -148,6 +145,40 @@ curl "http://localhost:8000/api/v1/leaderboard/?page=1&page_size=10"
 curl "http://localhost:8000/api/v1/leaderboard/top?limit=5"
 ```
 
+## Database Schema
+
+### Players Collection
+```json
+{
+  "id": "uuid",
+  "username": "string",
+  "email": "string",
+  "stats": {
+    "games_played": 0,
+    "games_won": 0,
+    "games_lost": 0,
+    "win_ratio": 0.0,
+    "total_score": 0.0,
+    "average_score": 0.0
+  },
+  "created_at": "datetime",
+  "updated_at": "datetime"
+}
+```
+
+### Games Collection (Future Implementation)
+```json
+{
+  "id": "uuid",
+  "player_id": "uuid",
+  "game_type": "string",
+  "score": 0.0,
+  "is_winner": false,
+  "duration": 0,
+  "timestamp": "datetime"
+}
+```
+
 ## Leaderboard Algorithm
 
 The leaderboard uses Redis ZSET (Sorted Set) with the following scoring system:
@@ -183,6 +214,7 @@ celery-fastapi-leaderboard/
 │   │       └── leaderboard_routes.py
 │   ├── core/
 │   │   ├── config.py
+│   │   ├── database.py
 │   │   ├── redis_client.py
 │   │   └── celery_app.py
 │   ├── models/
@@ -196,7 +228,10 @@ celery-fastapi-leaderboard/
 │   │   └── game_tasks.py
 │   └── main.py
 ├── docker-compose.yml
+├── mongo-init.js
 ├── env.example
+├── test_app.py
+├── start.py
 ├── main.py
 ├── pyproject.toml
 └── README.md
@@ -215,10 +250,11 @@ pytest
 - Type hints throughout the codebase
 - Comprehensive error handling
 - Async/await patterns for I/O operations
+- Proper database indexing for performance
 
 ## Production Considerations
 
-1. **Database**: Replace in-memory storage with PostgreSQL/MongoDB
+1. **MongoDB**: Configure MongoDB clustering, authentication, and backup
 2. **Redis**: Configure Redis persistence and clustering
 3. **Celery**: Use multiple workers and configure monitoring
 4. **Security**: Add authentication, rate limiting, and input validation
