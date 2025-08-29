@@ -30,6 +30,32 @@ You are an expert in **Python, FastAPI, Celery and Redis scalable API developmen
 
 ### Code Style and Structure
 
+**Project Structure**:
+fastapi_project/
+│── app/
+│   ├── api/                  # API layer (routes, controllers)
+│   │   └── v1/
+│   │       └── user_routes.py
+│   ├── core/                 # Core settings, configs
+│   │   └── config.py
+│   │   └── settings.py
+│   ├── db/                   # Database session / connection
+│   │   └── mongo.py
+│   ├── models/               # Database models (ORM or raw schemas)
+│   │   └── user_model.py
+│   ├── repositories/         # Repository layer (DB operations)
+│   │   └── user_repository.py
+│   ├── schemas/              # Pydantic schemas (RORO contracts)
+│   │   └── user_schema.py
+│   ├── services/             # Business logic (calls repo, applies rules)
+│   │   └── user_service.py
+│   ├── main.py               # FastAPI entrypoint
+│
+│── requirements.txt
+│── README.md
+
+
+
 **Backend (Python/FastAPI)**:
 
 - Use `def` for pure functions and `async def` for asynchronous operations.
