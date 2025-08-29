@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, Query, Depends
-from typing import List, Optional
+from fastapi import APIRouter, HTTPException
+from typing import List
 from app.schemas.player_schema import (
-    PlayerCreate, PlayerUpdate, PlayerResponse, 
-    LeaderboardResponse, LeaderboardEntry
+    PlayerCreate,
+    PlayerUpdate,
+    PlayerResponse,
 )
 from app.services.player_service import player_service
 from app.services.game_service import game_service
@@ -66,16 +67,16 @@ async def get_player_rank(player_id: str) -> dict:
     rank = player_service.get_player_rank(player_id)
     if rank is None:
         raise HTTPException(status_code=404, detail="Player not found in leaderboard")
-    
+
     player = player_service.get_player(player_id)
     if not player:
         raise HTTPException(status_code=404, detail="Player not found")
-    
+
     return {
         "player_id": player_id,
         "username": player.username,
         "rank": rank,
-        "score": player.stats.total_score
+        "score": player.stats.total_score,
     }
 
 
@@ -86,17 +87,17 @@ async def simulate_game(player_id: str) -> dict:
     player = player_service.get_player(player_id)
     if not player:
         raise HTTPException(status_code=404, detail="Player not found")
-    
+
     # Simulate game
     game_result = game_service.simulate_game(player_id)
     if not game_result:
         raise HTTPException(status_code=500, detail="Failed to simulate game")
-    
+
     # Process game result
     result = game_service.process_game_result(game_result)
     if not result:
         raise HTTPException(status_code=500, detail="Failed to process game result")
-    
+
     return {
         "message": "Game simulated successfully",
         "game_result": {
@@ -104,10 +105,10 @@ async def simulate_game(player_id: str) -> dict:
             "score": game_result.score,
             "final_score": result["final_score"],
             "is_winner": game_result.is_winner,
-            "game_duration": game_result.game_duration
+            "game_duration": game_result.game_duration,
         },
         "player_update": {
             "new_rank": result["new_rank"],
-            "updated_stats": result["updated_stats"]
-        }
+            "updated_stats": result["updated_stats"],
+        },
     }
